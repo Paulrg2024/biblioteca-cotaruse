@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIBLIOTECA MUNICIPAL DE COTARUSE - Sistema de Gestión Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-transition { transition: transform 0.3s ease-in-out; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .gradient-bg { background: linear-gradient(135deg, #1b853e 0%, #055f0d 100%); }
+        .stats-card { background: linear-gradient(135deg, #16437e 0%, #304dcf 100%); }
+        .stats-card-2 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stats-card-3 { background: linear-gradient(135deg, #db9859 0%, #d35810 100%); }
+        .stats-card-4 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-800">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md mx-4">
+            <div class="text-center mb-8">
+                <div class="mx-auto w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-book-open text-white text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800 mb-2">BIBLIOTECA MUNICIPAL</h1>
+                <h2 class="text-xl font-semibold text-gray-700 mb-1">DE COTARUSE</h2>
+                <p class="text-gray-600 text-sm">Sistema de Gestión Digital</p>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-user mr-2"></i>Usuario
+                    </label>
+                    <input type="text" id="loginUsername" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           placeholder="Ingrese su usuario">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-lock mr-2"></i>Contraseña
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" required 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-12"
+                               placeholder="Ingrese su contraseña">
+                        <button type="button" onclick="togglePassword()" class="absolute right-3 top-3 text-gray-500 hover:text-gray-700">
+                            <i id="passwordToggleIcon" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="loginError" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <span id="loginErrorMessage">Usuario o contraseña incorrectos</span>
+                </div>
+                
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Iniciar Sesión
+                </button>
+            </form>
+            
+            <div class="mt-8 p-4 bg-blue-50 rounded-lg">
+                <h3 class="font-semibold text-blue-800 mb-2">Credenciales de Demostración:</h3>
+                <div class="text-sm text-blue-700 space-y-1">
+                    <p><strong>Administrador:</strong> admin / admin123</p>
+                    <p><strong>Bibliotecario:</strong> biblio / biblio123</p>
+                </div>
+            </div>
+            
+            <div class="mt-6 text-center text-xs text-gray-500">
+                <p>© 2024 Biblioteca Municipal de Cotaruse</p>
+                <p>Sistema de Gestión Digital v2.0 - Almacenamiento Avanzado</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application (Hidden by default) -->
+    <div id="mainApplication" class="hidden">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-book-open text-2xl"></i>
+                    <h1 class="text-xl font-bold">BIBLIOTECA MUNICIPAL DE COTARUSE</h1>
+                    <span class="text-sm opacity-80">Sistema de Gestión Digital v2.0</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Buscar libros, autores..." 
+                               class="bg-white/20 backdrop-blur-sm text-white placeholder-white/70 px-4 py-2 rounded-lg w-64 focus:outline-none focus:ring-2 focus:ring-white/30">
+                        <i class="fas fa-search absolute right-3 top-3 text-white/70"></i>
+                    </div>
+                    <div class="relative">
+                        <button onclick="toggleUserMenu()" class="flex items-center space-x-2 hover:bg-white/10 rounded-lg px-3 py-2 transition-colors">
+                            <img id="userAvatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ffffff'/%3E%3Ctext x='16' y='20' text-anchor='middle' fill='%23667eea' font-family='Arial' font-size='14' font-weight='bold'%3EAD%3C/text%3E%3C/svg%3E" 
+                                 alt="Admin" class="w-8 h-8 rounded-full">
+                            <span id="userDisplayName" class="font-medium">Admin</span>
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                        
+                        <!-- User Dropdown Menu -->
+                        <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+                            <div class="py-2">
+                                <div class="px-4 py-2 border-b border-gray-100">
+                                    <p class="text-sm font-medium text-gray-900" id="menuUserName">Administrador</p>
+                                    <p class="text-xs text-gray-500" id="menuUserRole">admin</p>
+                                </div>
+                                <button onclick="showProfile()" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center">
+                                    <i class="fas fa-user mr-3 w-4"></i>Mi Perfil
+                                </button>
+                                <button onclick="showSettings()" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center">
+                                    <i class="fas fa-cog mr-3 w-4"></i>Configuración
+                                </button>
+                                <hr class="my-1">
+                                <button onclick="logout()" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center">
+                                    <i class="fas fa-sign-out-alt mr-3 w-4"></i>Cerrar Sesión
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white shadow-lg h-screen sticky top-0 sidebar-transition">
+            <nav class="p-4">
+                <ul class="space-y-2" id="navigationMenu">
+                    <!-- Navigation items will be populated by JavaScript based on user role -->
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6">
+            <!-- Dashboard Module -->
+            <div id="dashboard" class="module fade-in">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Dashboard</h2>
+                    <p class="text-gray-600">Resumen general del sistema de biblioteca</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stats-card text-white p-6 rounded-xl card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/80 text-sm">Total Libros</p>
+                                <p class="text-3xl font-bold" id="dashTotalBooks">0</p>
+                            </div>
+                            <i class="fas fa-book text-3xl opacity-80"></i>
+                        </div>
+                    </div>
+                    <div class="stats-card-2 text-white p-6 rounded-xl card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/80 text-sm">Usuarios Activos</p>
+                                <p class="text-3xl font-bold" id="dashActiveUsers">0</p>
+                            </div>
+                            <i class="fas fa-users text-3xl opacity-80"></i>
+                        </div>
+                    </div>
+                    <div class="stats-card-3 text-white p-6 rounded-xl card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/80 text-sm">Préstamos Activos</p>
+                                <p class="text-3xl font-bold" id="dashActiveLoans">0</p>
+                            </div>
+                            <i class="fas fa-exchange-alt text-3xl opacity-80"></i>
+                        </div>
+                    </div>
+                    <div class="stats-card-4 text-white p-6 rounded-xl card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/80 text-sm">Respaldos</p>
+                                <p class="text-3xl font-bold" id="dashBackups">0</p>
+                            </div>
+                            <i class="fas fa-shield-alt text-3xl opacity-80"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Estado del Sistema</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Almacenamiento</span>
+                                <span class="text-green-600 font-medium" id="storageStatus">Óptimo</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Último respaldo</span>
+                                <span class="text-blue-600 font-medium" id="lastBackupTime">Automático</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Integridad de datos</span>
+                                <span class="text-green-600 font-medium">✓ Verificado</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Acciones Rápidas</h3>
+                        <div class="space-y-2">
+                            <button onclick="createManualBackup()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                <i class="fas fa-save mr-2"></i>Crear Respaldo
+                            </button>
+                            <button onclick="exportDataToJSON()" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                <i class="fas fa-download mr-2"></i>Exportar Datos
+                            </button>
+                            <button onclick="showBackupModal()" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                <i class="fas fa-history mr-2"></i>Ver Respaldos
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Uso de Almacenamiento</h3>
+                        <div id="storageInfo">
+                            <div class="text-sm text-gray-600">
+                                <p>Calculando uso...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">Actividad Reciente</h3>
+                        <div class="space-y-4" id="recentActivity">
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <i class="fas fa-info-circle text-blue-500"></i>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-800">Sistema iniciado</p>
+                                    <p class="text-sm text-gray-600">Biblioteca Municipal de Cotaruse</p>
+                                </div>
+                                <span class="text-xs text-gray-500">Ahora</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">Libros Más Populares</h3>
+                        <div class="space-y-3" id="popularBooks">
+                            <div class="text-center text-gray-500 py-4">
+                                <i class="fas fa-book text-2xl mb-2"></i>
+                                <p>Agrega libros para ver estadísticas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Catalog Module -->
+            <div id="catalog" class="module hidden fade-in">
+                <div class="mb-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Gestión de Catálogo</h2>
+                        <p class="text-gray-600">Administra el catálogo completo de libros</p>
+                    </div>
+                    <button onclick="showAddBookForm()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Agregar Libro
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Buscar por título</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Título del libro">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Autor</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nombre del autor">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Género</label>
+                            <select class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option>Todos los géneros</option>
+                                <option>Ficción</option>
+                                <option>No ficción</option>
+                                <option>Ciencia</option>
+                                <option>Historia</option>
+                                <option>Literatura</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Estado</label>
+                            <select class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option>Todos</option>
+                                <option>Disponible</option>
+                                <option>Prestado</option>
+                                <option>Reservado</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Books Table -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Libro</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Autor</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">ISBN</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Género</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Ejemplares</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="booksTableBody" class="bg-white divide-y divide-gray-200">
+                                <tr id="noBooksMessage">
+                                    <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                                        <i class="fas fa-book text-4xl mb-4"></i>
+                                        <p>No hay libros registrados. Haz clic en "Agregar Libro" para comenzar.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Module -->
+            <div id="users" class="module hidden fade-in">
+                <div class="mb-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Gestión de Usuarios</h2>
+                        <p class="text-gray-600">Administra miembros y bibliotecarios</p>
+                    </div>
+                    <button onclick="showAddUserForm()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-user-plus mr-2"></i>Agregar Usuario
+                    </button>
+                </div>
+
+                <!-- User Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Total Miembros</p>
+                                <p class="text-2xl font-bold text-gray-800" id="totalMembersCount">0</p>
+                            </div>
+                            <i class="fas fa-users text-3xl text-blue-500"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Miembros Activos</p>
+                                <p class="text-2xl font-bold text-gray-800" id="activeMembersCount">0</p>
+                            </div>
+                            <i class="fas fa-user-check text-3xl text-green-500"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Bibliotecarios</p>
+                                <p class="text-2xl font-bold text-gray-800" id="librariansCount">0</p>
+                            </div>
+                            <i class="fas fa-user-tie text-3xl text-purple-500"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Usuario</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Contacto</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Préstamos Activos</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody" class="bg-white divide-y divide-gray-200">
+                                <tr id="noUsersMessage">
+                                    <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                        <i class="fas fa-users text-4xl mb-4"></i>
+                                        <p>No hay usuarios registrados. Haz clic en "Agregar Usuario" para comenzar.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loans Module -->
+            <div id="loans" class="module hidden fade-in">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Préstamos y Devoluciones</h2>
+                    <p class="text-gray-600">Gestiona préstamos, devoluciones y reservas</p>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <button onclick="showNewLoanForm()" class="bg-blue-600 hover:bg-blue-700 text-white p-6 rounded-xl text-left transition-colors">
+                        <i class="fas fa-plus-circle text-2xl mb-2"></i>
+                        <h3 class="text-lg font-semibold">Nuevo Préstamo</h3>
+                        <p class="text-blue-100 text-sm">Registrar un nuevo préstamo</p>
+                    </button>
+                    <button onclick="showReturnForm()" class="bg-green-600 hover:bg-green-700 text-white p-6 rounded-xl text-left transition-colors">
+                        <i class="fas fa-undo text-2xl mb-2"></i>
+                        <h3 class="text-lg font-semibold">Procesar Devolución</h3>
+                        <p class="text-green-100 text-sm">Registrar devolución de libro</p>
+                    </button>
+                    <button onclick="showReservationForm()" class="bg-purple-600 hover:bg-purple-700 text-white p-6 rounded-xl text-left transition-colors">
+                        <i class="fas fa-bookmark text-2xl mb-2"></i>
+                        <h3 class="text-lg font-semibold">Nueva Reserva</h3>
+                        <p class="text-purple-100 text-sm">Crear reserva de libro</p>
+                    </button>
+                </div>
+
+                <!-- Préstamos Activos -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-6">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-800">Préstamos Activos</h3>
+                    </div>
+                    <div class="p-6 text-center text-gray-500">
+                        <i class="fas fa-exchange-alt text-4xl mb-4"></i>
+                        <p>No hay préstamos activos registrados</p>
+                        <p class="text-sm">Los préstamos aparecerán aquí cuando se registren</p>
+                    </div>
+                </div>
+
+                <!-- Reservas Pendientes -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-800">Reservas Pendientes</h3>
+                    </div>
+                    <div class="p-6 text-center text-gray-500">
+                        <i class="fas fa-bookmark text-4xl mb-4"></i>
+                        <p>No hay reservas pendientes</p>
+                        <p class="text-sm">Las reservas aparecerán aquí cuando se creen</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Módulo de Busqueda -->
+            <div id="search" class="module hidden fade-in">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Búsqueda Avanzada</h2>
+                    <p class="text-gray-600">Encuentra libros con filtros detallados</p>
+                </div>
+
+                <!-- Formulario de búsqueda avanzada -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Título</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Buscar por título">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Autor</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Buscar por autor">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ISBN</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="ISBN del libro">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Editorial</label>
+                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Editorial">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Año de Publicación</label>
+                            <div class="flex space-x-2">
+                                <input type="number" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Desde">
+                                <input type="number" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Hasta">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Género</label>
+                            <select class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option>Todos los géneros</option>
+                                <option>Ficción</option>
+                                <option>No ficción</option>
+                                <option>Ciencia</option>
+                                <option>Historia</option>
+                                <option>Literatura</option>
+                                <option>Biografía</option>
+                                <option>Filosofía</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-4">
+                        <button onclick="performSearch()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-search mr-2"></i>Buscar
+                        </button>
+                        <button class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-2 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-times mr-2"></i>Limpiar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resultados de la búsqueda -->
+                <div id="searchResults" class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Resultados de Búsqueda</h3>
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-search text-4xl mb-4"></i>
+                        <p>Utiliza los filtros de arriba para buscar libros en el catálogo</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Módulo de informes -->
+            <div id="reports" class="module hidden fade-in">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Informes y Estadísticas</h2>
+                    <p class="text-gray-600">Análisis detallado de la actividad de la biblioteca</p>
+                </div>
+
+                <!-- Tarjetas de calificaciones -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover cursor-pointer" onclick="generateReport('popular')">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Libros Más Populares</h3>
+                            <i class="fas fa-star text-yellow-500 text-xl"></i>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Ranking de libros más prestados</p>
+                        <button class="text-blue-600 hover:text-blue-800 font-medium text-sm">
+                            Generar Informe <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover cursor-pointer" onclick="generateReport('users')">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Usuarios Más Activos</h3>
+                            <i class="fas fa-user-friends text-green-500 text-xl"></i>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Miembros con más préstamos</p>
+                        <button class="text-blue-600 hover:text-blue-800 font-medium text-sm">
+                            Generar Informe <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover cursor-pointer" onclick="generateReport('inventory')">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Inventario General</h3>
+                            <i class="fas fa-boxes text-blue-500 text-xl"></i>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Estado completo del catálogo</p>
+                        <button class="text-blue-600 hover:text-blue-800 font-medium text-sm">
+                            Generar Informe <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover cursor-pointer" onclick="exportBooksToCSV()">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Exportar Catálogo</h3>
+                            <i class="fas fa-file-csv text-green-500 text-xl"></i>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Descargar lista completa de libros</p>
+                        <button class="text-blue-600 hover:text-blue-800 font-medium text-sm">
+                            Exportar CSV <i class="fas fa-download ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover cursor-pointer" onclick="exportUsersToCSV()">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Exportar Usuarios</h3>
+                            <i class="fas fa-file-csv text-purple-500 text-xl"></i>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Descargar lista de usuarios</p>
+                        <button class="text-blue-600 hover:text-blue-800 font-medium text-sm">
+                            Exportar CSV <i class="fas fa-download ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover cursor-pointer" onclick="exportDataToJSON()">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Respaldo Completo</h3>
+                            <i class="fas fa-database text-orange-500 text-xl"></i>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Exportar todos los datos</p>
+                        <button class="text-blue-600 hover:text-blue-800 font-medium text-sm">
+                            Exportar JSON <i class="fas fa-download ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Área de visualización de informes -->
+                <div id="reportDisplay" class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-chart-bar text-4xl mb-4"></i>
+                        <p>Selecciona un tipo de informe para ver los resultados</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Módulo de configuración -->
+            <div id="settings" class="module hidden fade-in">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Configuración del Sistema</h2>
+                    <p class="text-gray-600">Personaliza las políticas y configuraciones de la biblioteca</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Políticas de préstamos -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Políticas de Préstamo</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Duración de préstamo (días)</label>
+                                <input type="number" value="14" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Máximo de renovaciones</label>
+                                <input type="number" value="2" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Multa por día de retraso (S/.)</label>
+                                <input type="number" step="0.01" value="0.50" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Máximo de libros por usuario</label>
+                                <input type="number" value="5" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        <button class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            Guardar Políticas
+                        </button>
+                    </div>
+
+                    <!-- Información de la biblioteca -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Información de la Biblioteca</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nombre de la biblioteca</label>
+                                <input type="text" value="Biblioteca Municipal de Cotaruse" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Dirección</label>
+                                <textarea class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 h-20">AV. Panamericana S/N, Cotaruse, Apurímac, Perú</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                                <input type="tel" value="+51 83 123 4567" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" value="biblioteca@cotaruse.gob.pe" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        <button class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            Actualizar Información
+                        </button>
+                    </div>
+
+                    <!-- Copia de seguridad mejorada del sistema -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Respaldo y Mantenimiento</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-green-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                                    <div>
+                                        <p class="font-medium text-green-800">Sistema de respaldo automático activo</p>
+                                        <p class="text-sm text-green-600" id="lastSaveInfo">Último guardado: Al inicializar</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Información de almacenamiento -->
+                            <div class="p-4 bg-blue-50 rounded-lg">
+                                <h4 class="font-medium text-blue-800 mb-2">Información de Almacenamiento</h4>
+                                <div id="storageInfoSettings">
+                                    <div class="text-sm text-gray-600">
+                                        <p>Calculando uso de almacenamiento...</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Acciones de respaldo -->
+                            <div class="space-y-2">
+                                <button onclick="createManualBackup()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                    <i class="fas fa-save mr-2"></i>Crear Respaldo Manual
+                                </button>
+                                <button onclick="showBackupModal()" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                    <i class="fas fa-history mr-2"></i>Gestionar Respaldos
+                                </button>
+                            </div>
+
+                            <!-- Sección de Exportación/Importación -->
+                            <div class="border-t pt-4">
+                                <h4 class="font-medium text-gray-800 mb-3">Exportar Datos</h4>
+                                <div class="space-y-2">
+                                    <button onclick="exportDataToJSON()" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                        <i class="fas fa-file-export mr-2"></i>Exportar Todo (JSON)
+                                    </button>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button onclick="exportBooksToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-medium transition-colors text-sm">
+                                            <i class="fas fa-book mr-1"></i>Libros (CSV)
+                                        </button>
+                                        <button onclick="exportUsersToCSV()" class="bg-teal-600 hover:bg-teal-700 text-white px-3 py-2 rounded-lg font-medium transition-colors text-sm">
+                                            <i class="fas fa-users mr-1"></i>Usuarios (CSV)
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sección de Importyación -->
+                            <div class="border-t pt-4">
+                                <h4 class="font-medium text-gray-800 mb-3">Importar Datos</h4>
+                                <div class="space-y-2">
+                                    <label class="w-full bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-medium transition-colors cursor-pointer flex items-center justify-center">
+                                        <i class="fas fa-file-import mr-2"></i>Importar desde JSON
+                                        <input type="file" accept=".json" onchange="importDataFromJSON(event)" class="hidden">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Zona de peligro -->
+                            <div class="border-t pt-4">
+                                <h4 class="font-medium text-red-800 mb-3">⚠️ Zona de Peligro</h4>
+                                <button onclick="clearAllData()" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                    <i class="fas fa-trash-alt mr-2"></i>Eliminar Todos los Datos
+                                </button>
+                                <p class="text-xs text-red-600 mt-1">Esta acción no se puede deshacer</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Configuración de notificaciones -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Configuración de Notificaciones</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-gray-800">Recordatorios de devolución</p>
+                                    <p class="text-sm text-gray-600">Enviar 3 días antes del vencimiento</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-gray-800">Respaldos automáticos</p>
+                                    <p class="text-sm text-gray-600">Crear respaldo cada vez que se guarden datos</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-gray-800">Verificación de integridad</p>
+                                    <p class="text-sm text-gray-600">Verificar datos al cargar el sistema</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                        <button class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            Guardar Configuración
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    </div> <!-- Finalizar la aplicación principal -->
+
+    <!-- Modales -->
+    <!-- Modalidad de gestión de copias de seguridad -->
+    <div id="backupModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-4xl mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-gray-800">Gestión de Respaldos</h3>
+                <button onclick="closeModal('backupModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Estadísticas de respaldo -->
+                <div class="lg:col-span-1">
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4 mb-4">
+                        <h4 class="font-semibold text-blue-800 mb-3">Estadísticas de Respaldo</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-blue-700">Total de respaldos:</span>
+                                <span class="font-medium" id="totalBackups">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-blue-700">Respaldos manuales:</span>
+                                <span class="font-medium" id="manualBackups">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-blue-700">Respaldos automáticos:</span>
+                                <span class="font-medium" id="autoBackups">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <button onclick="createManualBackup()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Nuevo Respaldo
+                        </button>
+                        <button onclick="loadBackupsList()" class="w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-sync mr-2"></i>Actualizar Lista
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Lista de copias de seguridad -->
+                <div class="lg:col-span-2">
+                    <h4 class="font-semibold text-gray-800 mb-4">Lista de Respaldos</h4>
+                    <div id="backupsList" class="space-y-3 max-h-96 overflow-y-auto">
+                        <p class="text-gray-500 text-center py-4">Cargando respaldos...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Añadir libro modal -->
+    <div id="addBookModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-gray-800">Agregar Nuevo Libro</h3>
+                <button onclick="closeModal('addBookModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="addBookForm" class="space-y-4" onsubmit="addBook(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Título *</label>
+                        <input type="text" id="bookTitle" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Autor(es) *</label>
+                        <input type="text" id="bookAuthor" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">ISBN</label>
+                        <input type="text" id="bookISBN" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Editorial</label>
+                        <input type="text" id="bookPublisher" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Año de Publicación</label>
+                        <input type="number" id="bookYear" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Género</label>
+                        <select id="bookGenre" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Seleccionar género</option>
+                            <option value="Ficción">Ficción</option>
+                            <option value="No ficción">No ficción</option>
+                            <option value="Ciencia">Ciencia</option>
+                            <option value="Historia">Historia</option>
+                            <option value="Literatura">Literatura</option>
+                            <option value="Biografía">Biografía</option>
+                            <option value="Filosofía">Filosofía</option>
+                            <option value="Arte">Arte</option>
+                            <option value="Religión">Religión</option>
+                            <option value="Tecnología">Tecnología</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Número de Ejemplares</label>
+                        <input type="number" id="bookCopies" min="1" value="1" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Ubicación</label>
+                        <input type="text" id="bookLocation" placeholder="Ej: Estantería A-3" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Resumen/Sinopsis</label>
+                    <textarea id="bookSummary" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 h-24" placeholder="Breve descripción del libro"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Palabras Clave</label>
+                    <input type="text" id="bookKeywords" placeholder="Separadas por comas" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex justify-end space-x-4 pt-4">
+                    <button type="button" onclick="closeModal('addBookModal')" class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                        Agregar Libro
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Agregar usuario modal -->
+    <div id="addUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-gray-800">Agregar Nuevo Usuario</h3>
+                <button onclick="closeModal('addUserModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="addUserForm" class="space-y-4" onsubmit="addUser(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nombre Completo *</label>
+                        <input type="text" id="userName" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Documento de Identidad *</label>
+                        <input type="text" id="userID" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                        <input type="email" id="userEmail" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                        <input type="tel" id="userPhone" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Fecha de Nacimiento</label>
+                        <input type="date" id="userBirthdate" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Usuario *</label>
+                        <select id="userType" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Seleccionar tipo</option>
+                            <option value="Miembro">Miembro</option>
+                            <option value="Bibliotecario">Bibliotecario</option>
+                            <option value="Administrador">Administrador</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Dirección</label>
+                    <textarea id="userAddress" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 h-20" placeholder="Dirección completa"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Notas</label>
+                    <textarea id="userNotes" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 h-16" placeholder="Notas adicionales sobre el usuario"></textarea>
+                </div>
+                <div class="flex justify-end space-x-4 pt-4">
+                    <button type="button" onclick="closeModal('addUserModal')" class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                        Agregar Usuario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de autenticación
+        const validCredentials = {
+            'admin': { password: 'admin123', role: 'Administrador', name: 'Administrador del Sistema' },
+            'biblio': { password: 'biblio123', role: 'Bibliotecario', name: 'Bibliotecario Principal' }
+        };
+
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+
+        // Sistema de notificaciónes
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm transition-all duration-300 transform translate-x-full`;
+            
+            const bgColor = {
+                'success': 'bg-green-500',
+                'error': 'bg-red-500',
+                'warning': 'bg-yellow-500',
+                'info': 'bg-blue-500'
+            }[type] || 'bg-blue-500';
+            
+            const icon = {
+                'success': 'fas fa-check-circle',
+                'error': 'fas fa-exclamation-circle',
+                'warning': 'fas fa-exclamation-triangle',
+                'info': 'fas fa-info-circle'
+            }[type] || 'fas fa-info-circle';
+            
+            notification.className += ` ${bgColor} text-white`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="${icon} mr-3"></i>
+                    <span class="flex-1">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-3 text-white hover:text-gray-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animar en
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Eliminación automática después de 5 segundos
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 300);
+            }, 5000);
+        }
+
+        // Comprobar si el usuario ya ha iniciado sesión
+        function checkAuthStatus() {
+            if (currentUser) {
+                showMainApplication();
+                updateUserInterface();
+            } else {
+                showLoginScreen();
+            }
+        }
+
+        // Gestionar el envío del formulario de inicio de sesión
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            // Validar credenciales
+            if (validCredentials[username] && validCredentials[username].password === password) {
+                // Inicio de sesión exitoso
+                currentUser = {
+                    username: username,
+                    role: validCredentials[username].role,
+                    name: validCredentials[username].name,
+                    loginTime: new Date().toISOString()
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                //Ocultar el error si es visible
+                errorDiv.classList.add('hidden');
+                
+                // Mostrar brevemente el mensaje de éxito
+                showNotification(`¡Bienvenido, ${currentUser.name}!`, 'success');
+                
+                // Transición a la aplicación principal
+                setTimeout(() => {
+                    showMainApplication();
+                    updateUserInterface();
+                }, 1000);
+                
+            } else {
+                // Inicio de sesión fallido
+                errorDiv.classList.remove('hidden');
+                document.getElementById('loginErrorMessage').textContent = 'Usuario o contraseña incorrectos';
+                
+                // Borrar el campo de contraseña
+                document.getElementById('loginPassword').value = '';
+                
+                // Animación de agitación para error
+                errorDiv.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    errorDiv.style.animation = '';
+                }, 500);
+            }
+        }
+
+        // Activar o desactivar la visibilidad de la contraseña
+        function togglePassword() {
+            const passwordInput = document.getElementById('loginPassword');
+            const toggleIcon = document.getElementById('passwordToggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Mostrar pantalla de inicio de sesión
+        function showLoginScreen() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainApplication').classList.add('hidden');
+        }
+
+        // Mostrar la aplicación principal
+        function showMainApplication() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApplication').classList.remove('hidden');
+        }
+
+        // Actualizar la interfaz de usuario con la información del usuario actual
+        function updateUserInterface() {
+            if (currentUser) {
+                const initials = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                
+                // Update header user info
+                document.getElementById('userDisplayName').textContent = currentUser.role;
+                document.getElementById('menuUserName').textContent = currentUser.name;
+                document.getElementById('menuUserRole').textContent = currentUser.username;
+                
+                // Update avatar with initials
+                const avatarSvg = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ffffff'/%3E%3Ctext x='16' y='20' text-anchor='middle' fill='%23667eea' font-family='Arial' font-size='12' font-weight='bold'%3E${initials}%3C/text%3E%3C/svg%3E`;
+                document.getElementById('userAvatar').src = avatarSvg;
+                
+                // Update navigation menu based on user role
+                updateNavigationMenu();
+            }
+        }
+
+        // Update navigation menu based on user role
+        function updateNavigationMenu() {
+            const navigationMenu = document.getElementById('navigationMenu');
+            if (!navigationMenu) return;
+
+            let menuItems = [];
+
+            if (currentUser.role === 'Administrador') {
+                // Full access for administrators
+                menuItems = [
+                    { id: 'dashboard', icon: 'fas fa-tachometer-alt', text: 'Dashboard' },
+                    { id: 'catalog', icon: 'fas fa-book', text: 'Gestión de Catálogo' },
+                    { id: 'users', icon: 'fas fa-users', text: 'Gestión de Usuarios' },
+                    { id: 'loans', icon: 'fas fa-exchange-alt', text: 'Préstamos y Devoluciones' },
+                    { id: 'search', icon: 'fas fa-search', text: 'Búsqueda Avanzada' },
+                    { id: 'reports', icon: 'fas fa-chart-bar', text: 'Informes y Estadísticas' },
+                    { id: 'settings', icon: 'fas fa-cog', text: 'Configuración' }
+                ];
+            } else if (currentUser.role === 'Bibliotecario') {
+                // Limited access for librarians
+                menuItems = [
+                    { id: 'catalog', icon: 'fas fa-book', text: 'Gestión de Catálogo' },
+                    { id: 'users', icon: 'fas fa-users', text: 'Gestión de Usuarios' },
+                    { id: 'search', icon: 'fas fa-search', text: 'Búsqueda Avanzada' },
+                    { id: 'reports', icon: 'fas fa-chart-bar', text: 'Informes y Estadísticas' }
+                ];
+            }
+
+            // Generate menu HTML
+            navigationMenu.innerHTML = menuItems.map(item => `
+                <li>
+                    <a href="#" onclick="showModule('${item.id}')" class="nav-item flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100 transition-colors text-gray-700 hover:text-blue-600">
+                        <i class="${item.icon} w-5"></i>
+                        <span>${item.text}</span>
+                    </a>
+                </li>
+            `).join('');
+
+            // Show appropriate default module
+            if (currentUser.role === 'Bibliotecario') {
+                showModule('catalog');
+            } else {
+                showModule('dashboard');
+            }
+        }
+
+        // Toggle user menu dropdown
+        function toggleUserMenu() {
+            const userMenu = document.getElementById('userMenu');
+            userMenu.classList.toggle('hidden');
+        }
+
+        // Show user profile
+        function showProfile() {
+            document.getElementById('userMenu').classList.add('hidden');
+            if (currentUser) {
+                alert(`Perfil de Usuario:\n\nNombre: ${currentUser.name}\nUsuario: ${currentUser.username}\nRol: ${currentUser.role}\nÚltimo acceso: ${new Date(currentUser.loginTime).toLocaleString()}`);
+            }
+        }
+
+        // Show settings (redirect to settings module)
+        function showSettings() {
+            document.getElementById('userMenu').classList.add('hidden');
+            showModule('settings');
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                
+                // Clear form
+                document.getElementById('loginForm').reset();
+                
+                // Show logout message
+                showNotification('Sesión cerrada exitosamente', 'success');
+                
+                // Return to login screen
+                setTimeout(() => {
+                    showLoginScreen();
+                }, 1000);
+            }
+            document.getElementById('userMenu').classList.add('hidden');
+        }
+
+        // Close user menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const userMenu = document.getElementById('userMenu');
+            const userButton = event.target.closest('[onclick="toggleUserMenu()"]');
+            
+            if (!userButton && !userMenu.contains(event.target)) {
+                userMenu.classList.add('hidden');
+            }
+        });
+
+        // Add shake animation for login errors
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Enhanced Data Storage System
+        let books = JSON.parse(localStorage.getItem('libraryBooks')) || [];
+        let users = JSON.parse(localStorage.getItem('libraryUsers')) || [];
+        let loans = JSON.parse(localStorage.getItem('libraryLoans')) || [];
+        let nextBookId = parseInt(localStorage.getItem('nextBookId')) || 1;
+        let nextUserId = parseInt(localStorage.getItem('nextUserId')) || 1;
+        let nextLoanId = parseInt(localStorage.getItem('nextLoanId')) || 1;
+
+        // Enhanced save data with backup versioning
+        function saveData() {
+            try {
+                const timestamp = new Date().toISOString();
+                const dataPackage = {
+                    books: books,
+                    users: users,
+                    loans: loans,
+                    nextBookId: nextBookId,
+                    nextUserId: nextUserId,
+                    nextLoanId: nextLoanId,
+                    lastSaved: timestamp,
+                    version: '2.0'
+                };
+
+                // Save current data
+                localStorage.setItem('libraryBooks', JSON.stringify(books));
+                localStorage.setItem('libraryUsers', JSON.stringify(users));
+                localStorage.setItem('libraryLoans', JSON.stringify(loans));
+                localStorage.setItem('nextBookId', nextBookId.toString());
+                localStorage.setItem('nextUserId', nextUserId.toString());
+                localStorage.setItem('nextLoanId', nextLoanId.toString());
+                localStorage.setItem('lastSaveTime', timestamp);
+
+                // Create automatic backup (keep last 5 backups)
+                createAutoBackup(dataPackage);
+                
+                // Update storage info
+                updateStorageInfo();
+                updateLastSaveInfo();
+                
+                return true;
+            } catch (error) {
+                console.error('Error saving data:', error);
+                showNotification('Error al guardar datos: ' + error.message, 'error');
+                return false;
+            }
+        }
+
+        // Create automatic backup
+        function createAutoBackup(dataPackage) {
+            try {
+                const backups = JSON.parse(localStorage.getItem('libraryBackups')) || [];
+                
+                // Add new backup
+                backups.unshift({
+                    id: Date.now(),
+                    timestamp: dataPackage.lastSaved,
+                    data: dataPackage,
+                    type: 'auto'
+                });
+                
+                // Keep only last 5 backups
+                if (backups.length > 5) {
+                    backups.splice(5);
+                }
+                
+                localStorage.setItem('libraryBackups', JSON.stringify(backups));
+            } catch (error) {
+                console.error('Error creating backup:', error);
+            }
+        }
+
+        // Manual backup creation
+        function createManualBackup() {
+            try {
+                const timestamp = new Date().toISOString();
+                const dataPackage = {
+                    books: books,
+                    users: users,
+                    loans: loans,
+                    nextBookId: nextBookId,
+                    nextUserId: nextUserId,
+                    nextLoanId: nextLoanId,
+                    lastSaved: timestamp,
+                    version: '2.0'
+                };
+
+                const backups = JSON.parse(localStorage.getItem('libraryBackups')) || [];
+                
+                backups.unshift({
+                    id: Date.now(),
+                    timestamp: timestamp,
+                    data: dataPackage,
+                    type: 'manual',
+                    name: `Respaldo Manual - ${new Date().toLocaleString()}`
+                });
+                
+                // Keep last 10 manual backups
+                const manualBackups = backups.filter(b => b.type === 'manual');
+                const autoBackups = backups.filter(b => b.type === 'auto');
+                
+                if (manualBackups.length > 10) {
+                    manualBackups.splice(10);
+                }
+                
+                const allBackups = [...manualBackups, ...autoBackups.slice(0, 5)];
+                localStorage.setItem('libraryBackups', JSON.stringify(allBackups));
+                
+                showNotification('Respaldo manual creado exitosamente', 'success');
+                loadBackupsList();
+                updateDashboardStats();
+                
+            } catch (error) {
+                showNotification('Error al crear respaldo: ' + error.message, 'error');
+            }
+        }
+
+        // Restore from backup
+        function restoreFromBackup(backupId) {
+            if (!confirm('¿Estás seguro de que deseas restaurar este respaldo? Se perderán los datos actuales.')) {
+                return;
+            }
+
+            try {
+                const backups = JSON.parse(localStorage.getItem('libraryBackups')) || [];
+                const backup = backups.find(b => b.id === backupId);
+                
+                if (!backup) {
+                    showNotification('Respaldo no encontrado', 'error');
+                    return;
+                }
+
+                const data = backup.data;
+                books = data.books || [];
+                users = data.users || [];
+                loans = data.loans || [];
+                nextBookId = data.nextBookId || 1;
+                nextUserId = data.nextUserId || 1;
+                nextLoanId = data.nextLoanId || 1;
+
+                saveData();
+                renderBooks();
+                renderUsers();
+                updateDashboardStats();
+                
+                showNotification('Datos restaurados exitosamente', 'success');
+                closeModal('backupModal');
+                
+            } catch (error) {
+                showNotification('Error al restaurar respaldo: ' + error.message, 'error');
+            }
+        }
+
+        // Export data to JSON file
+        function exportDataToJSON() {
+            try {
+                const timestamp = new Date().toISOString().split('T')[0];
+                const dataPackage = {
+                    exportDate: new Date().toISOString(),
+                    libraryName: 'Biblioteca Municipal de Cotaruse',
+                    version: '2.0',
+                    data: {
+                        books: books,
+                        users: users,
+                        loans: loans,
+                        nextBookId: nextBookId,
+                        nextUserId: nextUserId,
+                        nextLoanId: nextLoanId
+                    },
+                    statistics: {
+                        totalBooks: books.length,
+                        totalUsers: users.length,
+                        totalLoans: loans.length
+                    }
+                };
+
+                const dataStr = JSON.stringify(dataPackage, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `biblioteca-cotaruse-${timestamp}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                showNotification('Datos exportados exitosamente', 'success');
+                
+            } catch (error) {
+                showNotification('Error al exportar datos: ' + error.message, 'error');
+            }
+        }
+
+        // Export books to CSV
+        function exportBooksToCSV() {
+            try {
+                const headers = ['ID', 'Título', 'Autor', 'ISBN', 'Editorial', 'Año', 'Género', 'Ejemplares', 'Disponibles', 'Ubicación', 'Fecha Agregado'];
+                const csvContent = [
+                    headers.join(','),
+                    ...books.map(book => [
+                        book.id,
+                        `"${book.title}"`,
+                        `"${book.author}"`,
+                        book.isbn || '',
+                        `"${book.publisher || ''}"`,
+                        book.year || '',
+                        `"${book.genre || ''}"`,
+                        book.copies,
+                        book.availableCopies,
+                        `"${book.location || ''}"`,
+                        book.dateAdded
+                    ].join(','))
+                ].join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `libros-${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                showNotification('Catálogo de libros exportado exitosamente', 'success');
+                
+            } catch (error) {
+                showNotification('Error al exportar catálogo: ' + error.message, 'error');
+            }
+        }
+
+        // Export users to CSV
+        function exportUsersToCSV() {
+            try {
+                const headers = ['ID', 'Nombre', 'Documento', 'Email', 'Teléfono', 'Tipo', 'Estado', 'Fecha Registro'];
+                const csvContent = [
+                    headers.join(','),
+                    ...users.map(user => [
+                        user.id,
+                        `"${user.name}"`,
+                        user.documentId,
+                        user.email,
+                        user.phone || '',
+                        user.type,
+                        user.status,
+                        user.dateRegistered
+                    ].join(','))
+                ].join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `usuarios-${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                showNotification('Lista de usuarios exportada exitosamente', 'success');
+                
+            } catch (error) {
+                showNotification('Error al exportar usuarios: ' + error.message, 'error');
+            }
+        }
+
+        // Import data from JSON file
+        function importDataFromJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (!importedData.data) {
+                        showNotification('Formato de archivo inválido', 'error');
+                        return;
+                    }
+
+                    if (!confirm('¿Deseas reemplazar todos los datos actuales con los datos importados?')) {
+                        return;
+                    }
+
+                    // Create backup before import
+                    createManualBackup();
+
+                    // Import data
+                    books = importedData.data.books || [];
+                    users = importedData.data.users || [];
+                    loans = importedData.data.loans || [];
+                    nextBookId = importedData.data.nextBookId || 1;
+                    nextUserId = importedData.data.nextUserId || 1;
+                    nextLoanId = importedData.data.nextLoanId || 1;
+
+                    saveData();
+                    renderBooks();
+                    renderUsers();
+                    updateDashboardStats();
+                    
+                    showNotification(`Datos importados exitosamente: ${books.length} libros, ${users.length} usuarios`, 'success');
+                    
+                } catch (error) {
+                    showNotification('Error al importar datos: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Get storage information
+        function getStorageInfo() {
+            try {
+                const used = new Blob([JSON.stringify(localStorage)]).size;
+                const quota = 5 * 1024 * 1024; // 5MB typical localStorage limit
+                const percentage = (used / quota * 100).toFixed(1);
+                
+                return {
+                    used: formatBytes(used),
+                    quota: formatBytes(quota),
+                    percentage: percentage,
+                    available: formatBytes(quota - used)
+                };
+            } catch (error) {
+                return {
+                    used: 'N/A',
+                    quota: 'N/A',
+                    percentage: 0,
+                    available: 'N/A'
+                };
+            }
+        }
+
+        // Format bytes to human readable
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Update storage info display
+        function updateStorageInfo() {
+            const info = getStorageInfo();
+            const storageInfoElements = ['storageInfo', 'storageInfoSettings'];
+            
+            storageInfoElements.forEach(elementId => {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.innerHTML = `
+                        <div class="text-sm text-gray-600">
+                            <p><strong>Almacenamiento usado:</strong> ${info.used} de ${info.quota} (${info.percentage}%)</p>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                <div class="bg-blue-600 h-2 rounded-full" style="width: ${info.percentage}%"></div>
+                            </div>
+                            <p class="mt-1 text-xs text-gray-500">Disponible: ${info.available}</p>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // Update last save info
+        function updateLastSaveInfo() {
+            const lastSave = localStorage.getItem('lastSaveTime');
+            if (lastSave) {
+                const date = new Date(lastSave);
+                const timeString = date.toLocaleString();
+                
+                const elements = ['lastSaveInfo'];
+                elements.forEach(elementId => {
+                    const element = document.getElementById(elementId);
+                    if (element) {
+                        element.textContent = `Último guardado: ${timeString}`;
+                    }
+                });
+            }
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (!confirm('⚠️ ADVERTENCIA: Esta acción eliminará TODOS los datos de la biblioteca.\n\n¿Estás completamente seguro?')) {
+                return;
+            }
+
+            if (!confirm('Esta es tu última oportunidad. ¿Realmente deseas eliminar todos los libros, usuarios y préstamos?')) {
+                return;
+            }
+
+            try {
+                // Create final backup before clearing
+                createManualBackup();
+                
+                // Clear all data
+                books = [];
+                users = [];
+                loans = [];
+                nextBookId = 1;
+                nextUserId = 1;
+                nextLoanId = 1;
+
+                saveData();
+                renderBooks();
+                renderUsers();
+                updateDashboardStats();
+                
+                showNotification('Todos los datos han sido eliminados', 'success');
+                
+            } catch (error) {
+                showNotification('Error al limpiar datos: ' + error.message, 'error');
+            }
+        }
+
+        // Load backups list
+        function loadBackupsList() {
+            const backups = JSON.parse(localStorage.getItem('libraryBackups')) || [];
+            const backupsList = document.getElementById('backupsList');
+            
+            if (!backupsList) return;
+
+            if (backups.length === 0) {
+                backupsList.innerHTML = '<p class="text-gray-500 text-center py-4">No hay respaldos disponibles</p>';
+                return;
+            }
+
+            backupsList.innerHTML = backups.map(backup => {
+                const date = new Date(backup.timestamp).toLocaleString();
+                const typeClass = backup.type === 'manual' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800';
+                const typeText = backup.type === 'manual' ? 'Manual' : 'Automático';
+                
+                return `
+                    <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                        <div>
+                            <p class="font-medium">${backup.name || `Respaldo ${typeText}`}</p>
+                            <p class="text-sm text-gray-600">${date}</p>
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${typeClass}">${typeText}</span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="restoreFromBackup(${backup.id})" 
+                                    class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm">
+                                Restaurar
+                            </button>
+                            <button onclick="deleteBackup(${backup.id})" 
+                                    class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm">
+                                Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Delete backup
+        function deleteBackup(backupId) {
+            if (!confirm('¿Deseas eliminar este respaldo?')) return;
+
+            try {
+                let backups = JSON.parse(localStorage.getItem('libraryBackups')) || [];
+                backups = backups.filter(b => b.id !== backupId);
+                localStorage.setItem('libraryBackups', JSON.stringify(backups));
+                
+                loadBackupsList();
+                updateBackupStats();
+                updateDashboardStats();
+                showNotification('Respaldo eliminado', 'success');
+                
+            } catch (error) {
+                showNotification('Error al eliminar respaldo: ' + error.message, 'error');
+            }
+        }
+
+        // Module Navigation
+        function showModule(moduleId) {
+            // Hide all modules
+            const modules = document.querySelectorAll('.module');
+            modules.forEach(module => {
+                module.classList.add('hidden');
+            });
+            
+            // Show selected module
+            const selectedModule = document.getElementById(moduleId);
+            if (selectedModule) {
+                selectedModule.classList.remove('hidden');
+                selectedModule.classList.add('fade-in');
+            }
+            
+            // Update navigation active state
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('bg-blue-100', 'text-blue-600');
+                item.classList.add('text-gray-700');
+            });
+            
+            // Add active state to clicked item
+            event.target.closest('.nav-item').classList.add('bg-blue-100', 'text-blue-600');
+            event.target.closest('.nav-item').classList.remove('text-gray-700');
+        }
+
+        // Modal Functions
+        function showAddBookForm() {
+            document.getElementById('addBookModal').classList.remove('hidden');
+            document.getElementById('addBookModal').classList.add('flex');
+        }
+
+        function showAddUserForm() {
+            document.getElementById('addUserModal').classList.remove('hidden');
+            document.getElementById('addUserModal').classList.add('flex');
+        }
+
+        function showBackupModal() {
+            document.getElementById('backupModal').classList.remove('hidden');
+            document.getElementById('backupModal').classList.add('flex');
+            loadBackupsList();
+            updateBackupStats();
+        }
+
+        function updateBackupStats() {
+            const backups = JSON.parse(localStorage.getItem('libraryBackups')) || [];
+            const manualCount = backups.filter(b => b.type === 'manual').length;
+            const autoCount = backups.filter(b => b.type === 'auto').length;
+            
+            const totalElement = document.getElementById('totalBackups');
+            const manualElement = document.getElementById('manualBackups');
+            const autoElement = document.getElementById('autoBackups');
+            
+            if (totalElement) totalElement.textContent = backups.length;
+            if (manualElement) manualElement.textContent = manualCount;
+            if (autoElement) autoElement.textContent = autoCount;
+        }
+
+        function showNewLoanForm() {
+            alert('Funcionalidad de préstamos disponible próximamente');
+        }
+
+        function showReturnForm() {
+            alert('Funcionalidad de devoluciones disponible próximamente');
+        }
+
+        function showReservationForm() {
+            alert('Funcionalidad de reservas disponible próximamente');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.getElementById(modalId).classList.remove('flex');
+        }
+
+        // Add Book Function
+        function addBook(event) {
+            event.preventDefault();
+            
+            const book = {
+                id: nextBookId++,
+                title: document.getElementById('bookTitle').value,
+                author: document.getElementById('bookAuthor').value,
+                isbn: document.getElementById('bookISBN').value,
+                publisher: document.getElementById('bookPublisher').value,
+                year: document.getElementById('bookYear').value,
+                genre: document.getElementById('bookGenre').value,
+                copies: parseInt(document.getElementById('bookCopies').value),
+                availableCopies: parseInt(document.getElementById('bookCopies').value),
+                location: document.getElementById('bookLocation').value,
+                summary: document.getElementById('bookSummary').value,
+                keywords: document.getElementById('bookKeywords').value,
+                dateAdded: new Date().toISOString().split('T')[0]
+            };
+
+            books.push(book);
+            saveData();
+            renderBooks();
+            updateDashboardStats();
+            closeModal('addBookModal');
+            document.getElementById('addBookForm').reset();
+            
+            // Show success message
+            showNotification('Libro agregado exitosamente', 'success');
+            addRecentActivity('book-add', `Nuevo libro agregado: "${book.title}"`);
+        }
+
+        // Add User Function
+        function addUser(event) {
+            event.preventDefault();
+            
+            const user = {
+                id: nextUserId++,
+                name: document.getElementById('userName').value,
+                documentId: document.getElementById('userID').value,
+                email: document.getElementById('userEmail').value,
+                phone: document.getElementById('userPhone').value,
+                birthdate: document.getElementById('userBirthdate').value,
+                type: document.getElementById('userType').value,
+                address: document.getElementById('userAddress').value,
+                notes: document.getElementById('userNotes').value,
+                dateRegistered: new Date().toISOString().split('T')[0],
+                status: 'Activo',
+                activeLoans: 0
+            };
+
+            users.push(user);
+            saveData();
+            renderUsers();
+            updateDashboardStats();
+            closeModal('addUserModal');
+            document.getElementById('addUserForm').reset();
+            
+            // Show success message
+            showNotification('Usuario agregado exitosamente', 'success');
+            addRecentActivity('user-add', `Nuevo usuario registrado: ${user.name}`);
+        }
+
+        // Render Books
+        function renderBooks() {
+            const tbody = document.getElementById('booksTableBody');
+            const noMessage = document.getElementById('noBooksMessage');
+            
+            if (books.length === 0) {
+                if (noMessage) noMessage.style.display = 'table-row';
+                return;
+            }
+            
+            if (noMessage) noMessage.style.display = 'none';
+            
+            tbody.innerHTML = books.map(book => {
+                const statusClass = book.availableCopies > 0 ? 
+                    (book.availableCopies === book.copies ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800') :
+                    'bg-red-100 text-red-800';
+                const statusText = book.availableCopies > 0 ? 
+                    (book.availableCopies === book.copies ? 'Disponible' : 'Pocos disponibles') :
+                    'Agotado';
+                
+                const colors = ['blue', 'green', 'purple', 'orange', 'pink', 'indigo'];
+                const color = colors[book.id % colors.length];
+                
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center">
+                                <div class="w-12 h-16 bg-gradient-to-br from-${color}-400 to-${color}-600 rounded flex items-center justify-center text-white text-xs font-bold mr-4">
+                                    LIBRO
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">${book.title}</div>
+                                    <div class="text-sm text-gray-500">${book.publisher ? book.publisher + ', ' : ''}${book.year || 'N/A'}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">${book.author}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900">${book.isbn || 'N/A'}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900">${book.genre || 'N/A'}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900">${book.copies} / ${book.availableCopies} disponibles</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${statusClass}">${statusText}</span>
+                        </td>
+                        <td class="px-6 py-4 text-sm font-medium space-x-2">
+                            <button onclick="editBook(${book.id})" class="text-blue-600 hover:text-blue-900" title="Editar"><i class="fas fa-edit"></i></button>
+                            <button onclick="viewBook(${book.id})" class="text-green-600 hover:text-green-900" title="Ver detalles"><i class="fas fa-eye"></i></button>
+                            <button onclick="deleteBook(${book.id})" class="text-red-600 hover:text-red-900" title="Eliminar"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Render Users
+        function renderUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            const noMessage = document.getElementById('noUsersMessage');
+            
+            if (users.length === 0) {
+                if (noMessage) noMessage.style.display = 'table-row';
+                return;
+            }
+            
+            if (noMessage) noMessage.style.display = 'none';
+            
+            tbody.innerHTML = users.map(user => {
+                const initials = user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                const colors = ['blue', 'green', 'purple', 'orange', 'pink', 'indigo'];
+                const color = colors[user.id % colors.length];
+                const colorMap = {
+                    blue: '%234F46E5',
+                    green: '%2310B981',
+                    purple: '%238B5CF6',
+                    orange: '%23F59E0B',
+                    pink: '%23EC4899',
+                    indigo: '%236366F1'
+                };
+                
+                const typeClass = user.type === 'Miembro' ? 'bg-blue-100 text-blue-800' :
+                                 user.type === 'Bibliotecario' ? 'bg-purple-100 text-purple-800' :
+                                 'bg-gray-100 text-gray-800';
+                
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='${colorMap[color]}'/%3E%3Ctext x='20' y='25' text-anchor='middle' fill='white' font-family='Arial' font-size='16' font-weight='bold'%3E${initials}%3C/text%3E%3C/svg%3E" 
+                                     alt="${initials}" class="w-10 h-10 rounded-full mr-4">
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">${user.name}</div>
+                                    <div class="text-sm text-gray-500">ID: ${user.documentId}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${typeClass}">${user.type}</span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">
+                            <div>${user.email}</div>
+                            <div class="text-gray-500">${user.phone || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">${user.activeLoans} libros</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">${user.status}</span>
+                        </td>
+                        <td class="px-6 py-4 text-sm font-medium space-x-2">
+                            <button onclick="editUser(${user.id})" class="text-blue-600 hover:text-blue-900" title="Editar"><i class="fas fa-edit"></i></button>
+                            <button onclick="viewUser(${user.id})" class="text-green-600 hover:text-green-900" title="Ver detalles"><i class="fas fa-eye"></i></button>
+                            <button onclick="toggleUserStatus(${user.id})" class="text-orange-600 hover:text-orange-900" title="Cambiar estado"><i class="fas fa-ban"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update Dashboard Stats
+        function updateDashboardStats() {
+            const totalBooks = books.reduce((sum, book) => sum + book.copies, 0);
+            const totalUsers = users.length;
+            const activeUsers = users.filter(user => user.status === 'Activo').length;
+            const activeLoans = loans.filter(loan => loan.status === 'active').length;
+            const backups = JSON.parse(localStorage.getItem('libraryBackups')) || [];
+            
+            // Update dashboard stats
+            const dashTotalBooks = document.getElementById('dashTotalBooks');
+            const dashActiveUsers = document.getElementById('dashActiveUsers');
+            const dashActiveLoans = document.getElementById('dashActiveLoans');
+            const dashBackups = document.getElementById('dashBackups');
+            
+            if (dashTotalBooks) dashTotalBooks.textContent = totalBooks.toLocaleString();
+            if (dashActiveUsers) dashActiveUsers.textContent = activeUsers.toLocaleString();
+            if (dashActiveLoans) dashActiveLoans.textContent = activeLoans.toLocaleString();
+            if (dashBackups) dashBackups.textContent = backups.length.toLocaleString();
+            
+            // Update user stats
+            const totalMembersCount = document.getElementById('totalMembersCount');
+            const activeMembersCount = document.getElementById('activeMembersCount');
+            const librariansCount = document.getElementById('librariansCount');
+            
+            if (totalMembersCount) totalMembersCount.textContent = totalUsers.toLocaleString();
+            if (activeMembersCount) activeMembersCount.textContent = activeUsers.toLocaleString();
+            if (librariansCount) librariansCount.textContent = users.filter(u => u.type === 'Bibliotecario').length.toLocaleString();
+            
+            // Update storage status
+            const info = getStorageInfo();
+            const storageStatus = document.getElementById('storageStatus');
+            if (storageStatus) {
+                if (parseFloat(info.percentage) > 80) {
+                    storageStatus.textContent = 'Crítico';
+                    storageStatus.className = 'text-red-600 font-medium';
+                } else if (parseFloat(info.percentage) > 60) {
+                    storageStatus.textContent = 'Moderado';
+                    storageStatus.className = 'text-yellow-600 font-medium';
+                } else {
+                    storageStatus.textContent = 'Óptimo';
+                    storageStatus.className = 'text-green-600 font-medium';
+                }
+            }
+            
+            // Update last backup time
+            const lastBackupTime = document.getElementById('lastBackupTime');
+            if (lastBackupTime && backups.length > 0) {
+                const lastBackup = backups[0];
+                const date = new Date(lastBackup.timestamp);
+                lastBackupTime.textContent = date.toLocaleString();
+            }
+        }
+
+        // Add recent activity
+        function addRecentActivity(type, message) {
+            const recentActivity = document.getElementById('recentActivity');
+            if (!recentActivity) return;
+            
+            const iconMap = {
+                'book-add': 'fas fa-book text-blue-500',
+                'user-add': 'fas fa-user-plus text-green-500',
+                'loan': 'fas fa-exchange-alt text-orange-500',
+                'return': 'fas fa-undo text-purple-500'
+            };
+            
+            const activityItem = document.createElement('div');
+            activityItem.className = 'flex items-center space-x-3 p-3 bg-gray-50 rounded-lg';
+            activityItem.innerHTML = `
+                <i class="${iconMap[type] || 'fas fa-info-circle text-blue-500'}"></i>
+                <div class="flex-1">
+                    <p class="font-medium text-gray-800">${message}</p>
+                    <p class="text-sm text-gray-600">Sistema de biblioteca</p>
+                </div>
+                <span class="text-xs text-gray-500">Ahora</span>
+            `;
+            
+            // Add to top and limit to 5 items
+            recentActivity.insertBefore(activityItem, recentActivity.firstChild);
+            while (recentActivity.children.length > 5) {
+                recentActivity.removeChild(recentActivity.lastChild);
+            }
+        }
+
+        // Utility Functions
+        function editBook(id) {
+            const book = books.find(b => b.id === id);
+            if (book) {
+                // Populate form with book data
+                document.getElementById('bookTitle').value = book.title;
+                document.getElementById('bookAuthor').value = book.author;
+                document.getElementById('bookISBN').value = book.isbn || '';
+                document.getElementById('bookPublisher').value = book.publisher || '';
+                document.getElementById('bookYear').value = book.year || '';
+                document.getElementById('bookGenre').value = book.genre || '';
+                document.getElementById('bookCopies').value = book.copies;
+                document.getElementById('bookLocation').value = book.location || '';
+                document.getElementById('bookSummary').value = book.summary || '';
+                document.getElementById('bookKeywords').value = book.keywords || '';
+
+                // Open modal for editing
+                document.getElementById('addBookModal').classList.remove('hidden');
+                document.getElementById('addBookModal').classList.add('flex');
+
+                // Mark editing state on the form
+                document.getElementById('addBookForm').dataset.editingBookId = id;
+            }
+        }
+
+        // Intercept addBook form submit to handle edits (falls back to original addBook when not editing)
+        (function() {
+            const form = document.getElementById('addBookForm');
+            if (!form) return;
+
+            form.addEventListener('submit', function(e) {
+                const editingId = this.dataset.editingBookId;
+                if (!editingId) {
+                    // Not editing, allow existing addBook handler (the inline onsubmit will run)
+                    return;
+                }
+
+                // Editing existing book
+                e.preventDefault();
+                const id = parseInt(editingId, 10);
+                const book = books.find(b => b.id === id);
+                if (!book) {
+                    showNotification('Libro no encontrado para editar', 'error');
+                    delete this.dataset.editingBookId;
+                    return;
+                }
+
+                // Update book fields from form
+                book.title = document.getElementById('bookTitle').value;
+                book.author = document.getElementById('bookAuthor').value;
+                book.isbn = document.getElementById('bookISBN').value;
+                book.publisher = document.getElementById('bookPublisher').value;
+                book.year = document.getElementById('bookYear').value;
+                book.genre = document.getElementById('bookGenre').value;
+                const copies = parseInt(document.getElementById('bookCopies').value) || 1;
+                // adjust availableCopies proportionally if copies changed
+                const diff = copies - (book.copies || 0);
+                book.copies = copies;
+                book.availableCopies = Math.max(0, (book.availableCopies || copies) + diff);
+                book.location = document.getElementById('bookLocation').value;
+                book.summary = document.getElementById('bookSummary').value;
+                book.keywords = document.getElementById('bookKeywords').value;
+
+                // Persist changes
+                saveData();
+                renderBooks();
+                updateDashboardStats();
+
+                // Clear editing state and close modal
+                delete this.dataset.editingBookId;
+                this.reset();
+                closeModal('addBookModal');
+
+                showNotification('Libro actualizado exitosamente', 'success');
+                addRecentActivity('book-add', `Libro actualizado: "${book.title}"`);
+            });
+        })();
+
+        // Simple stubs for other utilities referenced elsewhere (safe no-op if not needed)
+        function viewBook(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) {
+                showNotification('Libro no encontrado', 'error');
+                return;
+            }
+            alert(`Detalles del libro:\n\nTítulo: ${book.title}\nAutor: ${book.author}\nISBN: ${book.isbn || 'N/A'}\nEditorial: ${book.publisher || 'N/A'}\nAño: ${book.year || 'N/A'}\nUbicación: ${book.location || 'N/A'}`);
+        }
+
+        function deleteBook(id) {
+            if (!confirm('¿Deseas eliminar este libro?')) return;
+            books = books.filter(b => b.id !== id);
+            saveData();
+            renderBooks();
+            updateDashboardStats();
+            showNotification('Libro eliminado', 'success');
+        }
+
+        function editUser(id) {
+            // Simple placeholder: find user and open the addUser modal for potential editing
+            const user = users.find(u => u.id === id);
+            if (!user) {
+                showNotification('Usuario no encontrado', 'error');
+                return;
+            }
+            document.getElementById('userName').value = user.name || '';
+            document.getElementById('userID').value = user.documentId || '';
+            document.getElementById('userEmail').value = user.email || '';
+            document.getElementById('userPhone').value = user.phone || '';
+            document.getElementById('userBirthdate').value = user.birthdate || '';
+            document.getElementById('userType').value = user.type || '';
+            document.getElementById('userAddress').value = user.address || '';
+            document.getElementById('userNotes').value = user.notes || '';
+            document.getElementById('addUserModal').classList.remove('hidden');
+            document.getElementById('addUserModal').classList.add('flex');
+            document.getElementById('addUserForm').dataset.editingUserId = id;
+        }
+
+        function viewUser(id) {
+            const user = users.find(u => u.id === id);
+            if (!user) {
+                showNotification('Usuario no encontrado', 'error');
+                return;
+            }
+            alert(`Usuario:\n\nNombre: ${user.name}\nDocumento: ${user.documentId}\nEmail: ${user.email}\nTeléfono: ${user.phone || 'N/A'}\nTipo: ${user.type}`);
+        }
+
+        function toggleUserStatus(id) {
+            const user = users.find(u => u.id === id);
+            if (!user) {
+                showNotification('Usuario no encontrado', 'error');
+                return;
+            }
+            user.status = user.status === 'Activo' ? 'Inactivo' : 'Activo';
+            saveData();
+            renderUsers();
+            updateDashboardStats();
+            showNotification('Estado de usuario actualizado', 'success');
+        }
+
+        // Initialize app on DOM ready
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                checkAuthStatus();
+                renderBooks();
+                renderUsers();
+                updateDashboardStats();
+                updateStorageInfo();
+                updateLastSaveInfo();
+            } catch (e) {
+                console.error('Error during initialization:', e);
+            }
+        });
+// Loan Management System
+// Reuse the variables declared earlier to avoid redeclaration errors
+loans = JSON.parse(localStorage.getItem('libraryLoans')) || loans;
+nextLoanId = parseInt(localStorage.getItem('nextLoanId')) || nextLoanId;
+
+// Show New Loan Form
+function showNewLoanForm() {
+    // Crear el modal para nuevo préstamo
+    const modalHTML = `
+        <div id="newLoanModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Nuevo Préstamo</h3>
+                    <button onclick="closeModal('newLoanModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <form id="newLoanForm" class="space-y-4" onsubmit="createNewLoan(event)">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Usuario *</label>
+                            <select id="loanUser" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Seleccionar usuario</option>
+                                ${users.filter(u => u.status === 'Activo' && u.type === 'Miembro').map(user => `
+                                    <option value="${user.id}">${user.name} (${user.documentId})</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Libro *</label>
+                            <select id="loanBook" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Seleccionar libro</option>
+                                ${books.filter(b => b.availableCopies > 0).map(book => `
+                                    <option value="${book.id}">${book.title} - ${book.author} (Disponibles: ${book.availableCopies})</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Fecha de Préstamo</label>
+                            <input type="date" id="loanDate" value="${new Date().toISOString().split('T')[0]}" 
+                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Fecha de Devolución</label>
+                            <input type="date" id="dueDate" 
+                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Notas</label>
+                        <textarea id="loanNotes" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 h-20" placeholder="Notas adicionales sobre el préstamo"></textarea>
+                    </div>
+                    <div class="flex justify-end space-x-4 pt-4">
+                        <button type="button" onclick="closeModal('newLoanModal')" class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                            Registrar Préstamo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    `;
+    
+    // Agregar el modal al documento
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+    // Configurar la fecha de devolución por defecto (14 días después)
+    const dueDateInput = document.getElementById('dueDate');
+    const today = new Date();
+    today.setDate(today.getDate() + 14);
+    dueDateInput.value = today.toISOString().split('T')[0];
+}
+
+// Create New Loan
+function createNewLoan(event) {
+    event.preventDefault();
+    
+    const userId = parseInt(document.getElementById('loanUser').value);
+    const bookId = parseInt(document.getElementById('loanBook').value);
+    const loanDate = document.getElementById('loanDate').value;
+    const dueDate = document.getElementById('dueDate').value;
+    const notes = document.getElementById('loanNotes').value;
+    
+    // Validar que el usuario y el libro existen
+    const user = users.find(u => u.id === userId);
+    const book = books.find(b => b.id === bookId);
+    
+    if (!user || !book) {
+        showNotification('Usuario o libro no encontrado', 'error');
+        return;
+    }
+    
+    // Verificar que hay copias disponibles
+    if (book.availableCopies < 1) {
+        showNotification('No hay copias disponibles de este libro', 'error');
+        return;
+    }
+    
+    // Verificar que el usuario no tenga demasiados préstamos activos
+    const userActiveLoans = loans.filter(l => l.userId === userId && l.status === 'active').length;
+    if (userActiveLoans >= 5) { // Límite de 5 préstamos por usuario
+        showNotification('El usuario ha alcanzado el límite de préstamos activos', 'error');
+        return;
+    }
+    
+    // Crear el préstamo
+    const loan = {
+        id: nextLoanId++,
+        userId: userId,
+        userName: user.name,
+        bookId: bookId,
+        bookTitle: book.title,
+        bookAuthor: book.author,
+        loanDate: loanDate,
+        dueDate: dueDate,
+        returnDate: null,
+        status: 'active',
+        notes: notes,
+        created: new Date().toISOString()
+    };
+    
+    loans.push(loan);
+    
+    // Actualizar el libro (reducir copias disponibles)
+    book.availableCopies--;
+    
+    // Actualizar el usuario (incrementar préstamos activos)
+    user.activeLoans = (user.activeLoans || 0) + 1;
+    
+    // Guardar datos
+    saveData();
+    
+    // Actualizar la interfaz
+    renderLoans();
+    updateDashboardStats();
+    
+    // Cerrar el modal
+    closeModal('newLoanModal');
+    
+    // Mostrar notificación
+    showNotification('Préstamo registrado exitosamente', 'success');
+    addRecentActivity('loan', `Nuevo préstamo: "${book.title}" a ${user.name}`);
+}
+
+// Show Return Form
+function showReturnForm() {
+    // Obtener préstamos activos
+    const activeLoans = loans.filter(loan => loan.status === 'active');
+    
+    if (activeLoans.length === 0) {
+        showNotification('No hay préstamos activos para devolver', 'info');
+        return;
+    }
+    
+    // Crear el modal para devolución
+    const modalHTML = `
+        <div id="returnLoanModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Procesar Devolución</h3>
+                    <button onclick="closeModal('returnLoanModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <form id="returnLoanForm" class="space-y-4" onsubmit="processReturn(event)">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Seleccionar Préstamo *</label>
+                        <select id="returnLoanId" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Seleccionar préstamo a devolver</option>
+                            ${activeLoans.map(loan => `
+                                <option value="${loan.id}">${loan.bookTitle} - Prestado a: ${loan.userName} (Vence: ${formatDate(loan.dueDate)})</option>
+                            `).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Fecha de Devolución</label>
+                        <input type="date" id="returnDate" value="${new Date().toISOString().split('T')[0]}" 
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Estado del Libro</label>
+                        <select id="bookCondition" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="good">Buen estado</option>
+                            <option value="damaged">Dañado/Desgastado</option>
+                            <option value="lost">Perdido</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Notas</label>
+                        <textarea id="returnNotes" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 h-20" placeholder="Notas sobre la devolución"></textarea>
+                    </div>
+                    <div id="fineSection" class="hidden p-3 bg-yellow-50 rounded-lg">
+                        <h4 class="font-medium text-yellow-800 mb-2">Multa por Retraso</h4>
+                        <p class="text-sm text-yellow-700" id="fineAmount">Calculando...</p>
+                    </div>
+                    <div class="flex justify-end space-x-4 pt-4">
+                        <button type="button" onclick="closeModal('returnLoanModal')" class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                            Procesar Devolución
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    `;
+    
+    // Agregar el modal al documento
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+    // Configurar el evento para calcular multa cuando se selecciona un préstamo
+    document.getElementById('returnLoanId').addEventListener('change', function() {
+        calculateFine(this.value);
+    });
+}
+
+// Calculate Fine for Late Return
+function calculateFine(loanId) {
+    const loan = loans.find(l => l.id === parseInt(loanId));
+    if (!loan) return;
+    
+    const returnDate = new Date(document.getElementById('returnDate').value || new Date());
+    const dueDate = new Date(loan.dueDate);
+    const fineSection = document.getElementById('fineSection');
+    const fineAmount = document.getElementById('fineAmount');
+    
+    if (returnDate > dueDate) {
+        // Calcular días de retraso
+        const diffTime = Math.abs(returnDate - dueDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        // Calcular multa (0.50€ por día)
+        const fine = diffDays * 0.5;
+        
+        fineAmount.textContent = `Retraso de ${diffDays} días. Multa: €${fine.toFixed(2)}`;
+        fineSection.classList.remove('hidden');
+    } else {
+        fineSection.classList.add('hidden');
+    }
+}
+
+// Process Return
+function processReturn(event) {
+    event.preventDefault();
+    
+    const loanId = parseInt(document.getElementById('returnLoanId').value);
+    const returnDate = document.getElementById('returnDate').value;
+    const condition = document.getElementById('bookCondition').value;
+    const notes = document.getElementById('returnNotes').value;
+    
+    // Encontrar el préstamo
+    const loan = loans.find(l => l.id === loanId);
+    if (!loan) {
+        showNotification('Préstamo no encontrado', 'error');
+        return;
+    }
+    
+    // Encontrar el libro y usuario relacionados
+    const book = books.find(b => b.id === loan.bookId);
+    const user = users.find(u => u.id === loan.userId);
+    
+    if (!book || !user) {
+        showNotification('Libro o usuario no encontrado', 'error');
+        return;
+    }
+    
+    // Actualizar el préstamo
+    loan.returnDate = returnDate;
+    loan.status = 'returned';
+    loan.condition = condition;
+    loan.returnNotes = notes;
+    
+    // Calcular multa si hay retraso
+    const returnDateObj = new Date(returnDate);
+    const dueDateObj = new Date(loan.dueDate);
+    
+    if (returnDateObj > dueDateObj) {
+        const diffTime = Math.abs(returnDateObj - dueDateObj);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        loan.fine = diffDays * 0.5; // 0.50€ por día de retraso
+        loan.daysLate = diffDays;
+    }
+    
+    // Actualizar el libro (aumentar copias disponibles)
+    book.availableCopies++;
+    
+    // Actualizar el usuario (reducir préstamos activos)
+    user.activeLoans = Math.max(0, (user.activeLoans || 0) - 1);
+    
+    // Guardar datos
+    saveData();
+    
+    // Actualizar la interfaz
+    renderLoans();
+    updateDashboardStats();
+    
+    // Cerrar el modal
+    closeModal('returnLoanModal');
+    
+    // Mostrar notificación
+    let message = 'Devolución procesada exitosamente';
+    if (loan.fine) {
+        message += `. Multa aplicada: €${loan.fine.toFixed(2)}`;
+    }
+    
+    showNotification(message, 'success');
+    addRecentActivity('return', `Devolución: "${book.title}" de ${user.name}`);
+}
+
+// Show Reservation Form
+function showReservationForm() {
+    // Crear el modal para nueva reserva
+    const modalHTML = `
+        <div id="reservationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Nueva Reserva</h3>
+                    <button onclick="closeModal('reservationModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <form id="reservationForm" class="space-y-4" onsubmit="createReservation(event)">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Usuario *</label>
+                            <select id="reservationUser" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Seleccionar usuario</option>
+                                ${users.filter(u => u.status === 'Activo').map(user => `
+                                    <option value="${user.id}">${user.name} (${user.documentId})</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Libro *</label>
+                            <select id="reservationBook" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Seleccionar libro</option>
+                                ${books.map(book => `
+                                    <option value="${book.id}">${book.title} - ${book.author}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Fecha de Reserva</label>
+                        <input type="date" id="reservationDate" value="${new Date().toISOString().split('T')[0]}" 
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Notas</label>
+                        <textarea id="reservationNotes" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 h-20" placeholder="Notas sobre la reserva"></textarea>
+                    </div>
+                    <div class="flex justify-end space-x-4 pt-4">
+                        <button type="button" onclick="closeModal('reservationModal')" class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                            Crear Reserva
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    `;
+    
+    // Agregar el modal al documento
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+// Create Reservation
+function createReservation(event) {
+    event.preventDefault();
+    
+    const userId = parseInt(document.getElementById('reservationUser').value);
+    const bookId = parseInt(document.getElementById('reservationBook').value);
+    const reservationDate = document.getElementById('reservationDate').value;
+    const notes = document.getElementById('reservationNotes').value;
+    
+    // Validar que el usuario y el libro existen
+    const user = users.find(u => u.id === userId);
+    const book = books.find(b => b.id === bookId);
+    
+    if (!user || !book) {
+        showNotification('Usuario o libro no encontrado', 'error');
+        return;
+    }
+    
+    // Crear la reserva
+    const reservation = {
+        id: Date.now(),
+        userId: userId,
+        userName: user.name,
+        bookId: bookId,
+        bookTitle: book.title,
+        bookAuthor: book.author,
+        reservationDate: reservationDate,
+        status: 'pending',
+        notes: notes,
+        created: new Date().toISOString()
+    };
+    
+    // Guardar la reserva (en este ejemplo, las guardamos en localStorage)
+    let reservations = JSON.parse(localStorage.getItem('libraryReservations')) || [];
+    reservations.push(reservation);
+    localStorage.setItem('libraryReservations', JSON.stringify(reservations));
+    
+    // Cerrar el modal
+    closeModal('reservationModal');
+    
+    // Mostrar notificación
+    showNotification('Reserva creada exitosamente', 'success');
+    addRecentActivity('reservation', `Nueva reserva: "${book.title}" por ${user.name}`);
+    
+    // Actualizar la lista de reservas
+    renderReservations();
+}
+
+// Render Active Loans
+function renderLoans() {
+    const loansContainer = document.querySelector('#loans .p-6.text-center');
+    if (!loansContainer) return;
+    
+    const activeLoans = loans.filter(loan => loan.status === 'active');
+    
+    if (activeLoans.length === 0) {
+        loansContainer.innerHTML = `
+            <i class="fas fa-exchange-alt text-4xl mb-4"></i>
+            <p>No hay préstamos activos registrados</p>
+            <p class="text-sm">Los préstamos aparecerán aquí cuando se registren</p>
+        `;
+        return;
+    }
+    
+    loansContainer.innerHTML = `
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Libro</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usuario</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha Préstamo</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha Devolución</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    ${activeLoans.map(loan => `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">${loan.bookTitle}</div>
+                                <div class="text-sm text-gray-500">${loan.bookAuthor}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">${loan.userName}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                ${formatDate(loan.loanDate)}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                ${formatDate(loan.dueDate)}
+                                ${isOverdue(loan.dueDate) ? '<span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Atrasado</span>' : ''}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button onclick="processReturnById(${loan.id})" class="text-green-600 hover:text-green-900 mr-3">Devolver</button>
+                                <button onclick="extendLoan(${loan.id})" class="text-blue-600 hover:text-blue-900">Extender</button>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+// Render Reservations
+function renderReservations() {
+    const reservationsContainer = document.querySelector('#loans .bg-white.rounded-xl.shadow-sm.overflow-hidden:last-child .p-6');
+    if (!reservationsContainer) return;
+    
+    const reservations = JSON.parse(localStorage.getItem('libraryReservations')) || [];
+    const pendingReservations = reservations.filter(r => r.status === 'pending');
+    
+    if (pendingReservations.length === 0) {
+        reservationsContainer.innerHTML = `
+            <i class="fas fa-bookmark text-4xl mb-4"></i>
+            <p>No hay reservas pendientes</p>
+            <p class="text-sm">Las reservas aparecerán aquí cuando se creen</p>
+        `;
+        return;
+    }
+    
+    reservationsContainer.innerHTML = `
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Libro</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usuario</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha Reserva</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    ${pendingReservations.map(reservation => `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">${reservation.bookTitle}</div>
+                                <div class="text-sm text-gray-500">${reservation.bookAuthor}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">${reservation.userName}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                ${formatDate(reservation.reservationDate)}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                    Pendiente
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button onclick="fulfillReservation(${reservation.id})" class="text-green-600 hover:text-green-900 mr-3">Cumplir</button>
+                                <button onclick="cancelReservation(${reservation.id})" class="text-red-600 hover:text-red-900">Cancelar</button>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+// Process Return by ID
+function processReturnById(loanId) {
+    const loan = loans.find(l => l.id === loanId);
+    if (!loan) return;
+    
+    // Simular el proceso de devolución
+    const returnDate = new Date().toISOString().split('T')[0];
+    
+    // Actualizar el préstamo
+    loan.returnDate = returnDate;
+    loan.status = 'returned';
+    
+    // Encontrar el libro y usuario relacionados
+    const book = books.find(b => b.id === loan.bookId);
+    const user = users.find(u => u.id === loan.userId);
+    
+    if (book && user) {
+        // Actualizar el libro (aumentar copias disponibles)
+        book.availableCopies++;
+        
+        // Actualizar el usuario (reducir préstamos activos)
+        user.activeLoans = Math.max(0, (user.activeLoans || 0) - 1);
+    }
+    
+    // Guardar datos
+    saveData();
+    
+    // Actualizar la interfaz
+    renderLoans();
+    updateDashboardStats();
+    
+    // Mostrar notificación
+    showNotification('Devolución procesada exitosamente', 'success');
+}
+
+// Extend Loan
+function extendLoan(loanId) {
+    const loan = loans.find(l => l.id === loanId);
+    if (!loan) return;
+    
+    // Extender el préstamo por 7 días más
+    const dueDate = new Date(loan.dueDate);
+    dueDate.setDate(dueDate.getDate() + 7);
+    loan.dueDate = dueDate.toISOString().split('T')[0];
+    loan.extended = true;
+    
+    // Guardar datos
+    saveData();
+    
+    // Actualizar la interfaz
+    renderLoans();
+    
+    // Mostrar notificación
+    showNotification('Préstamo extendido por 7 días más', 'success');
+}
+
+// Fulfill Reservation
+function fulfillReservation(reservationId) {
+    let reservations = JSON.parse(localStorage.getItem('libraryReservations')) || [];
+    const reservation = reservations.find(r => r.id === reservationId);
+    
+    if (!reservation) return;
+    
+    // Cambiar el estado de la reserva a cumplida
+    reservation.status = 'fulfilled';
+    localStorage.setItem('libraryReservations', JSON.stringify(reservations));
+    
+    // Mostrar el formulario de préstamo con los datos de la reserva
+    showNewLoanForm();
+    
+    // Llenar automáticamente los campos
+    setTimeout(() => {
+        document.getElementById('loanUser').value = reservation.userId;
+        document.getElementById('loanBook').value = reservation.bookId;
+    }, 100);
+    
+    // Actualizar la interfaz
+    renderReservations();
+    
+    // Mostrar notificación
+    showNotification('Reserva marcada como cumplida. Complete el formulario de préstamo.', 'success');
+}
+
+// Cancel Reservation
+function cancelReservation(reservationId) {
+    if (!confirm('¿Está seguro de que desea cancelar esta reserva?')) return;
+    
+    let reservations = JSON.parse(localStorage.getItem('libraryReservations')) || [];
+    reservations = reservations.filter(r => r.id !== reservationId);
+    localStorage.setItem('libraryReservations', JSON.stringify(reservations));
+    
+    // Actualizar la interfaz
+    renderReservations();
+    
+    // Mostrar notificación
+    showNotification('Reserva cancelada exitosamente', 'success');
+}
+
+// Check if a loan is overdue
+function isOverdue(dueDate) {
+    const today = new Date();
+    const due = new Date(dueDate);
+    return today > due;
+}
+
+// Format date for display
+function formatDate(dateString) {
+    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    return new Date(dateString).toLocaleDateString('es-ES', options);
+}
+
+// Initialize loans module
+function initLoansModule() {
+    renderLoans();
+    renderReservations();
+}
+
+// Llamar a la inicialización cuando se muestre el módulo de préstamos
+document.addEventListener('click', function(event) {
+    if (event.target.closest('[onclick="showModule(\'loans\')"]')) {
+        setTimeout(initLoansModule, 100);
+    }
+});
+    </script>
+</body>
+</html>
